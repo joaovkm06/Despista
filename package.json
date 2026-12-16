@@ -1,0 +1,16 @@
+{
+  "name": "blefaria",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -k -n realtime,web -c magenta,cyan \"node server.js\" \"vite --host 0.0.0.0\""
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0",
+    "vite": "^8.4.4"
+  },
+  "dependencies": {
+    "socket.io": "^4.8.4"
+  }
+}

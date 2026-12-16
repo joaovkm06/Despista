@@ -1,0 +1,1090 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10051f">
+  <title>Blefaria — Acertou ou enganou?</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0c0617;
+      --panel: #170b2b;
+      --panel-soft: #20103b;
+      --purple: #842cff;
+      --purple-light: #b94cff;
+      --yellow: #ffd331;
+      --muted: #b7a9cd;
+      --green: #42e66c;
+      --line: rgba(179, 105, 255, .36);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      color: #fff;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(ellipse at 50% -20%, rgba(107, 28, 207, .35), transparent 48%),
+        radial-gradient(ellipse at 90% 80%, rgba(82, 17, 153, .2), transparent 34%),
+        var(--bg);
+    }
+
+    button, input, textarea { font: inherit; }
+    button { color: inherit; cursor: pointer; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 3px solid #d5a1ff;
+      outline-offset: 3px;
+    }
+
+    .app { width: min(100% - 32px, 1060px); margin: 0 auto; padding: 22px 0 42px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+    .brand { display: flex; align-items: center; gap: 11px; color: white; text-decoration: none; }
+    .brand-mark {
+      display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid var(--line);
+      border-radius: 14px; background: linear-gradient(145deg, #9b32ff, #4911a4); font-size: 23px;
+      box-shadow: 0 0 24px rgba(139, 43, 255, .3);
+    }
+    .brand-name { font-size: 20px; font-weight: 950; letter-spacing: .04em; }
+    .brand-name span { color: #be68ff; }
+    .profile { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 14px; }
+    .avatar { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 50%; background: #35145d; font-size: 20px; }
+
+    .screen { display: none; animation: appear .24s ease-out; }
+    .screen.active { display: block; }
+    @keyframes appear { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+    .card {
+      border: 1px solid var(--line); border-radius: 24px;
+      background: linear-gradient(150deg, rgba(33, 15, 58, .96), rgba(15, 8, 29, .98));
+      box-shadow: 0 24px 70px rgba(0, 0, 0, .28), inset 0 1px rgba(255,255,255,.04);
+    }
+    .hero { display: grid; grid-template-columns: 1.08fr .92fr; overflow: hidden; min-height: 470px; }
+    .hero-copy { align-self: center; padding: clamp(28px, 6vw, 68px); }
+    .eyebrow { color: #d3a9ff; font-size: 13px; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; }
+    h1 { margin: 13px 0 14px; font-size: clamp(38px, 6vw, 66px); line-height: .98; letter-spacing: -.055em; }
+    h1 span { color: #b85aff; }
+    .lead { max-width: 450px; margin: 0 0 29px; color: #c9bdd9; font-size: 17px; line-height: 1.6; }
+    .hero-art {
+      position: relative; display: grid; min-height: 300px; place-items: center; overflow: hidden;
+      background: radial-gradient(circle at 50% 46%, rgba(146, 44, 255, .38), transparent 44%);
+    }
+    .hero-art::before, .hero-art::after {
+      position: absolute; width: 260px; height: 260px; border: 1px solid rgba(201, 140, 255, .15);
+      border-radius: 50%; content: ""; transform: rotate(-24deg) scaleX(1.45);
+    }
+    .hero-art::after { width: 190px; height: 190px; transform: rotate(28deg) scaleX(1.5); }
+    .mask { z-index: 1; font-size: clamp(105px, 18vw, 190px); filter: drop-shadow(0 14px 28px rgba(121, 34, 255, .55)); }
+    .float { position: absolute; color: #d4a0ff; font-weight: 950; opacity: .8; }
+    .float.one { top: 16%; left: 18%; font-size: 43px; transform: rotate(-15deg); }
+    .float.two { right: 15%; bottom: 20%; font-size: 58px; transform: rotate(14deg); }
+
+    .field-label { display: block; margin: 0 0 8px; color: #d9cce9; font-size: 13px; font-weight: 750; }
+    .input, .textarea {
+      width: 100%; padding: 14px 16px; border: 1px solid rgba(181, 111, 255, .45); border-radius: 14px;
+      color: #fff; background: rgba(8, 4, 17, .62); transition: border-color .2s, box-shadow .2s;
+    }
+    .input::placeholder, .textarea::placeholder { color: #8d7ba6; }
+    .input:focus, .textarea:focus { border-color: #b65bff; box-shadow: 0 0 0 3px rgba(159, 61, 255, .14); outline: none; }
+    .textarea { min-height: 85px; resize: vertical; }
+    .button {
+      display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 9px; padding: 12px 19px;
+      border: 1px solid transparent; border-radius: 14px; background: linear-gradient(110deg, #a323ff, #721eff);
+      color: #fff; font-weight: 850; box-shadow: 0 8px 26px rgba(132, 44, 255, .24); transition: transform .16s, filter .16s;
+    }
+    .button:hover { filter: brightness(1.12); transform: translateY(-1px); }
+    .button:disabled { cursor: not-allowed; filter: grayscale(.8); opacity: .55; transform: none; }
+    .button.secondary { border-color: var(--line); background: rgba(29, 13, 49, .6); box-shadow: none; }
+    .button.gold { color: #241400; background: linear-gradient(110deg, #ffe25b, #ffbd1d); box-shadow: 0 8px 25px rgba(255, 197, 33, .18); }
+    .button.wide { width: 100%; }
+    .home-form { display: flex; max-width: 470px; flex-direction: column; gap: 10px; }
+    .home-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
+    .code-form { display: none; grid-template-columns: 1fr auto; gap: 9px; margin-top: 4px; }
+    .code-form.open { display: grid; }
+
+    .screen-card { padding: clamp(20px, 4vw, 36px); }
+    .screen-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+    .screen-heading h2 { margin: 0; font-size: clamp(24px, 4vw, 34px); letter-spacing: -.035em; }
+    .heading-left { display: flex; align-items: center; gap: 13px; }
+    .back {
+      display: grid; width: 40px; height: 40px; flex: 0 0 auto; place-items: center; border: 1px solid var(--line);
+      border-radius: 13px; background: rgba(35, 15, 59, .8); font-size: 21px;
+    }
+    .room-chip, .timer { display: inline-flex; align-items: center; gap: 8px; padding: 9px 13px; border: 1px solid var(--line); border-radius: 99px; background: rgba(62, 22, 107, .5); color: #e9d8ff; font-size: 14px; font-weight: 800; }
+    .timer { color: #e9a1ff; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, .75fr); gap: 22px; }
+    .section-title { margin: 0 0 13px; font-size: 16px; }
+    .player-list { display: grid; gap: 9px; }
+    .player {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 13px;
+      border: 1px solid rgba(175, 111, 255, .15); border-radius: 14px; background: rgba(10, 5, 20, .5);
+    }
+    .player-main { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .player .avatar { width: 34px; height: 34px; font-size: 18px; }
+    .player-name { overflow: hidden; font-size: 14px; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
+    .player-meta { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12px; }
+    .owner-badge { padding: 5px 8px; border-radius: 7px; background: var(--yellow); color: #271500; font-size: 11px; font-weight: 900; }
+    .choose-owner {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px;
+      border: 1px solid transparent; border-radius: 14px; background: rgba(10, 5, 20, .42); text-align: left;
+    }
+    .choose-owner:hover, .choose-owner.selected { border-color: #a64cff; background: rgba(111, 38, 177, .26); }
+    .choose-owner .player { width: 100%; padding: 0; border: 0; background: transparent; }
+    .radio { width: 18px; height: 18px; flex: 0 0 auto; border: 2px solid #8463a7; border-radius: 50%; }
+    .selected .radio { border: 5px solid #cb75ff; }
+    .lobby-aside { padding: 20px; border: 1px solid rgba(178, 107, 255, .18); border-radius: 18px; background: rgba(11, 5, 22, .45); }
+    .mode-options { display: grid; gap: 9px; margin: 12px 0; }
+    .mode-choice { display: flex; align-items: flex-start; gap: 10px; padding: 11px; border: 1px solid rgba(175, 111, 255, .2); border-radius: 13px; background: rgba(10, 5, 20, .42); cursor: pointer; }
+    .mode-choice.selected { border-color: #a64cff; background: rgba(111, 38, 177, .26); }
+    .mode-choice input { margin-top: 3px; accent-color: #b65bff; }
+    .mode-choice span { display: grid; gap: 4px; }
+    .mode-choice strong { font-size: 13px; }
+    .mode-choice small { color: var(--muted); font-size: 11px; line-height: 1.4; }
+    .room-settings { margin: 18px 0 12px; padding: 14px; border: 1px solid rgba(175, 111, 255, .2); border-radius: 14px; background: rgba(10, 5, 20, .42); }
+    .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+    .settings-grid label { display: grid; gap: 6px; color: #e9d8ff; font-size: 12px; font-weight: 750; }
+    .settings-grid .input { min-width: 0; padding: 10px; }
+    .room-settings .small-muted { line-height: 1.45; }
+    .word-prompt { margin-bottom: 4px; }
+    .note { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .lobby-aside .button { margin-top: 20px; }
+    .question-banner { padding: 24px; border: 1px solid rgba(176, 90, 255, .38); border-radius: 19px; background: linear-gradient(120deg, rgba(103, 30, 180, .55), rgba(34, 14, 58, .8)); }
+    .question-banner .eyebrow { margin-bottom: 8px; }
+    .question-banner p { margin: 0; font-size: clamp(20px, 3vw, 28px); font-weight: 850; line-height: 1.25; }
+    .form-stack { display: grid; gap: 17px; }
+    .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .field-hint { display: block; margin-top: 7px; color: var(--muted); font-size: 12px; }
+    .center-message { padding: 45px 18px; text-align: center; }
+    .center-message .big-icon { font-size: 58px; }
+    .center-message h2 { margin: 11px 0 8px; }
+    .center-message p { max-width: 460px; margin: 0 auto 22px; color: var(--muted); line-height: 1.55; }
+    .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 21px 0 14px; }
+    .answer {
+      display: flex; min-height: 60px; align-items: center; gap: 11px; padding: 12px 14px; border: 1px solid rgba(174, 98, 255, .48);
+      border-radius: 15px; background: rgba(40, 17, 68, .72); text-align: left; transition: .15s;
+    }
+    .answer:hover:not(:disabled), .answer.selected { border-color: #e0a1ff; background: rgba(112, 37, 173, .48); box-shadow: 0 0 0 2px rgba(171, 75, 255, .16); }
+    .answer:disabled { cursor: not-allowed; opacity: .43; }
+    .answer-letter { display: grid; width: 30px; height: 30px; flex: 0 0 auto; place-items: center; border-radius: 10px; background: #7022ca; font-weight: 950; }
+    .answer-copy { font-size: 14px; font-weight: 700; line-height: 1.35; }
+    .own-answer-note { display: flex; align-items: center; gap: 8px; color: #d2b8f1; font-size: 13px; }
+    .result-question { margin-bottom: 14px; text-align: center; }
+    .result-question p { font-size: clamp(20px, 3vw, 27px); }
+    .result-answers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .result-answer-card { display: flex; align-items: center; gap: 12px; padding: 14px; border: 1px solid rgba(178, 106, 255, .3); border-radius: 16px; background: rgba(11, 5, 21, .53); }
+    .result-answer-card.truth { border-color: rgba(66, 230, 108, .38); background: rgba(29, 100, 54, .12); }
+    .result-answer-card.house { border-color: rgba(255, 153, 66, .35); background: rgba(120, 55, 30, .14); }
+    .result-answer-icon { display: grid; width: 40px; height: 40px; flex: 0 0 auto; place-items: center; border-radius: 12px; background: rgba(79, 30, 128, .6); font-size: 22px; }
+    .truth .result-answer-icon { background: rgba(66, 230, 108, .15); }
+    .house .result-answer-icon { background: rgba(255, 153, 66, .15); }
+    .result-answer-label { margin-bottom: 3px; color: var(--muted); font-size: 12px; font-weight: 800; }
+    .truth .result-answer-label { color: var(--green); }
+    .house .result-answer-label { color: #ffad69; }
+    .result-answer-text { overflow-wrap: anywhere; font-size: 17px; font-weight: 850; }
+    .owner-strip { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; padding: 10px 14px; border: 1px solid rgba(178, 106, 255, .25); border-radius: 15px; background: rgba(37, 15, 63, .56); }
+    .owner-strip .avatar { flex: 0 0 auto; }
+    .owner-label { color: #c6a5ee; font-size: 13px; }
+    .owner-name { font-weight: 800; }
+    .response-board { overflow: hidden; border: 1px solid rgba(178, 70, 255, .58); border-radius: 19px; background: rgba(24, 9, 43, .76); }
+    .response-header, .response-row { display: grid; grid-template-columns: minmax(0, 1fr) 92px 104px; align-items: center; gap: 8px; }
+    .response-header { padding: 13px 15px; color: #c89cff; font-size: 13px; font-weight: 850; }
+    .response-header span:not(:first-child) { text-align: center; }
+    .response-row-wrap { margin: 0 8px 6px; border-radius: 14px; background: rgba(8, 4, 17, .52); }
+    .response-row { min-height: 62px; padding: 9px 10px; }
+    .response-player { display: flex; min-width: 0; align-items: center; gap: 9px; }
+    .response-player .avatar { width: 36px; height: 36px; flex: 0 0 auto; font-size: 19px; }
+    .response-player-name { flex: 0 0 auto; max-width: 105px; overflow: hidden; font-size: 13px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+    .response-text { min-width: 0; overflow: hidden; padding: 6px 10px; border: 1px solid rgba(174, 98, 255, .2); border-radius: 99px; background: rgba(67, 37, 100, .45); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+    .player-vote { flex-basis: 100%; margin-left: 45px; color: #d7c6ec; font-size: 11px; line-height: 1.4; overflow-wrap: anywhere; }
+    .player-vote strong, .owner-vote strong { color: #c89cff; }
+    .owner-vote { margin: -8px 0 14px; padding-left: 14px; color: #d7c6ec; font-size: 12px; overflow-wrap: anywhere; }
+    .final-ranking { display: grid; gap: 9px; margin: 20px 0; }
+    .final-rank { display: grid; grid-template-columns: 34px 40px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 12px; border: 1px solid rgba(175, 111, 255, .2); border-radius: 14px; background: rgba(10, 5, 20, .5); }
+    .final-rank.champion { border-color: rgba(255, 215, 83, .55); background: rgba(100, 73, 15, .2); }
+    .final-position { color: #d2b8f1; font-weight: 900; }
+    .final-player { overflow: hidden; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+    .final-score { color: var(--green); font-weight: 900; white-space: nowrap; }
+    .response-status { margin-left: 4px; color: var(--green); font-size: 11px; font-weight: 800; }
+    .vote-toggle { display: inline-flex; min-height: 40px; min-width: 62px; align-items: center; justify-content: center; gap: 6px; padding: 5px 10px; border: 1px solid rgba(171, 100, 255, .2); border-radius: 99px; background: rgba(91, 39, 143, .46); color: #ead9ff; font-weight: 850; }
+    .vote-toggle:hover, .vote-toggle[aria-expanded="true"] { border-color: #c786ff; background: rgba(123, 51, 190, .6); }
+    .response-points { display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--green); text-align: center; }
+    .points-total { font-size: 17px; font-weight: 950; }
+    .response-points.zero .points-total { color: #b69bd4; }
+    .points-breakdown { color: var(--muted); font-size: 9px; font-weight: 600; line-height: 1.3; }
+    .scoring-note { margin: 0 0 10px; color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .voter-details { padding: 0 12px 12px 55px; color: #d7c6ec; font-size: 12px; }
+    .voter-list { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 7px; }
+    .voter-chip { display: inline-flex; align-items: center; gap: 5px; padding: 5px 8px; border: 1px solid rgba(178, 106, 255, .2); border-radius: 99px; background: rgba(61, 29, 91, .5); }
+    .winner-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding: 15px; border: 1px solid rgba(177, 52, 255, .72); border-radius: 18px; background: linear-gradient(110deg, rgba(102, 24, 173, .35), rgba(32, 12, 57, .82)); }
+    .winner-person { display: flex; min-width: 0; align-items: center; gap: 11px; }
+    .winner-icon { font-size: 31px; }
+    .winner-label { color: #e4d7f0; font-size: 12px; }
+    .winner-name { overflow-wrap: anywhere; font-size: 17px; font-weight: 850; }
+    .winner-points { flex: 0 0 auto; padding: 9px 12px; border-radius: 99px; background: #6718bd; font-weight: 900; }
+    .result-actions { margin-top: 14px; }
+    .toast { position: fixed; right: 18px; bottom: 18px; z-index: 5; max-width: min(380px, calc(100vw - 36px)); padding: 13px 17px; border: 1px solid var(--line); border-radius: 13px; background: #25113c; box-shadow: 0 12px 36px #0008; color: #fff; }
+    .toast[hidden] { display: none; }
+    .small-muted { color: var(--muted); font-size: 12px; }
+    .home-artboard {
+      position: relative; isolation: isolate; display: flex; width: min(100%, 430px); min-height: min(780px, calc(100svh - 92px));
+      flex-direction: column; justify-content: flex-end; overflow: hidden; margin: 0 auto; padding: 22px 34px 20px;
+      border: 1px solid rgba(174, 87, 255, .65); border-radius: 30px;
+      background:
+        radial-gradient(ellipse at 50% 32%, rgba(196, 15, 255, .65), transparent 34%),
+        radial-gradient(ellipse at 53% 54%, rgba(114, 13, 228, .36), transparent 44%),
+        radial-gradient(ellipse at 5% 90%, rgba(117, 18, 245, .5), transparent 24%),
+        linear-gradient(160deg, #130521 0%, #090414 48%, #10051d 100%);
+      box-shadow: 0 22px 70px rgba(0,0,0,.4), inset 0 0 50px rgba(126, 28, 255, .12);
+    }
+    .home-artboard::before {
+      position: absolute; z-index: -1; top: -8%; left: -24%; width: 150%; height: 73%; border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(171, 13, 255, .56), rgba(91, 13, 159, .25) 35%, transparent 69%);
+      content: ""; filter: blur(7px);
+    }
+    .home-artboard::after {
+      position: absolute; z-index: -1; right: -9%; bottom: -1px; left: -9%; height: 13%;
+      background: linear-gradient(130deg, #5511aa, #300b75 62%, #7a1bdb);
+      clip-path: polygon(0 40%, 9% 12%, 20% 54%, 32% 28%, 42% 72%, 56% 48%, 68% 12%, 80% 47%, 91% 13%, 100% 38%, 100% 100%, 0 100%);
+      content: "";
+    }
+    .poster-status { position: absolute; top: 17px; right: 26px; left: 26px; display: flex; justify-content: space-between; color: white; font-size: 14px; font-weight: 800; }
+    .poster-gear { position: absolute; top: 22px; right: 24px; display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid rgba(213, 158, 255, .4); border-radius: 50%; background: rgba(37, 10, 70, .7); font-size: 22px; }
+    .detective-scene { position: absolute; top: 3%; right: 3%; left: 3%; height: 62%; pointer-events: none; }
+    .detective-glow { position: absolute; top: 15%; left: 50%; width: 82%; height: 77%; border-radius: 50%; background: radial-gradient(ellipse, rgba(226, 31, 255, .52), rgba(123, 13, 215, .28) 48%, transparent 73%); filter: blur(10px); transform: translateX(-50%); }
+    .detective { position: absolute; bottom: 2%; left: 50%; width: 78%; height: 88%; transform: translateX(-50%); filter: drop-shadow(0 12px 12px rgba(8, 0, 20, .6)); }
+    .detective-cloak { position: absolute; right: 5%; bottom: 0; left: 5%; height: 56%; border: 2px solid #25064d; border-radius: 44% 44% 13% 13%; background: linear-gradient(115deg, #170a34, #4a1186 46%, #110722 85%); clip-path: polygon(50% 0, 76% 10%, 100% 100%, 0 100%, 24% 10%); }
+    .detective-neck { position: absolute; top: 48%; left: 43%; width: 14%; height: 22%; border-radius: 0 0 40% 40%; background: #a64b34; }
+    .detective-face { position: absolute; top: 24%; left: 29%; width: 42%; height: 40%; border: 3px solid #32104b; border-radius: 43% 43% 48% 48%; background: linear-gradient(135deg, #d28a58, #743d34 78%); }
+    .detective-glasses { position: absolute; top: 29%; right: 5%; left: 5%; display: flex; height: 27%; gap: 5%; }
+    .detective-glasses span { flex: 1; border: 3px solid #160d1b; border-radius: 7px 7px 12px 12px; background: linear-gradient(140deg, #080813, #252030); box-shadow: inset 0 2px 3px #f4a451; }
+    .detective-mask { position: absolute; right: -3%; bottom: -2%; left: -3%; height: 48%; border: 2px solid #21083b; border-radius: 8% 8% 48% 48%; background: linear-gradient(130deg, #190b38, #401070 55%, #130725); clip-path: polygon(0 0, 100% 0, 87% 68%, 50% 100%, 13% 68%); }
+    .detective-hat-crown { position: absolute; z-index: 3; top: 2%; left: 27%; width: 46%; height: 30%; border: 3px solid #241044; border-radius: 46% 46% 8% 8%; background: linear-gradient(135deg, #c736ff 0%, #7015c9 33%, #180c2d 84%); transform: rotate(-8deg); }
+    .detective-hat-crown::after { position: absolute; right: 12%; bottom: 12%; left: 12%; height: 15%; border-radius: 50%; background: #171020; content: ""; }
+    .detective-hat-brim { position: absolute; z-index: 4; top: 27%; left: 12%; width: 76%; height: 9%; border: 3px solid #21102e; border-radius: 50%; background: linear-gradient(#1b1024, #07050d); transform: rotate(-8deg); }
+    .detective-cards { position: absolute; z-index: 2; top: 39%; right: 4%; display: flex; gap: 2px; transform: rotate(12deg); }
+    .detective-cards span { display: grid; width: 29px; height: 52px; place-items: center; border: 2px solid #34105e; border-radius: 5px; background: linear-gradient(145deg, #d02bff, #5412a2); color: #ffda47; font-size: 17px; }
+    .question-mark { position: absolute; z-index: 1; color: #a51dff; font-size: 62px; font-weight: 1000; text-shadow: 0 0 22px #9000ff; }
+    .question-mark.left { top: 16%; left: 4%; transform: rotate(-13deg); }
+    .question-mark.right { top: 38%; right: 4%; font-size: 48px; transform: rotate(12deg); }
+    .poster-confetti { position: absolute; color: #f65cff; font-size: 28px; }
+    .poster-confetti.one { top: 34%; left: 13%; transform: rotate(-25deg); }
+    .poster-confetti.two { top: 27%; right: 15%; color: #ffca31; transform: rotate(19deg); }
+    .poster-brand { position: absolute; z-index: 4; top: 35%; left: 6%; width: 88%; text-align: center; transform: rotate(-4deg); }
+    .poster-crown { position: absolute; top: -37px; left: 4%; font-size: clamp(32px, 8vw, 45px); transform: rotate(-18deg); }
+    .poster-brand strong {
+      display: block; color: #fff; font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+      font-size: clamp(72px, 22vw, 96px); font-style: italic; font-weight: 1000; line-height: .9; letter-spacing: -.055em;
+      -webkit-text-stroke: 2px #351052; text-shadow: 3px 4px 0 #8721e9, 6px 8px 0 #160726, 0 0 18px rgba(255,255,255,.35);
+    }
+    .poster-tagline { margin-top: 6px; color: white; font-size: clamp(17px, 4.7vw, 23px); font-style: italic; font-weight: 950; text-shadow: 2px 3px 3px #10051b; }
+    .poster-tagline em { color: #ffdc2f; }
+    .home-controls { position: relative; z-index: 5; display: grid; width: 100%; gap: 10px; }
+    .nickname-label { display: block; margin: 0 0 7px; color: #d7c3ec; font-size: 12px; text-align: center; }
+    .nickname-wrap { display: flex; height: 53px; align-items: center; gap: 10px; padding: 0 12px; border: 1px solid #8623dc; border-radius: 14px; background: rgba(17, 7, 33, .85); box-shadow: 0 0 0 2px rgba(103, 26, 169, .28); }
+    .nickname-user { position: relative; width: 25px; height: 28px; flex: 0 0 auto; overflow: hidden; color: transparent; font-size: 0; }
+    .nickname-user::before { position: absolute; top: 2px; left: 8px; width: 10px; height: 10px; border-radius: 50%; background: #c52cff; content: ""; }
+    .nickname-user::after { position: absolute; bottom: 1px; left: 3px; width: 20px; height: 13px; border-radius: 11px 11px 4px 4px; background: #c52cff; content: ""; }
+    .nickname-wrap .input { min-width: 0; height: 100%; padding: 0 3px; border: 0; background: transparent; box-shadow: none; font-size: 15px; }
+    .nickname-edit { display: grid; width: 34px; height: 38px; flex: 0 0 auto; place-items: center; border: 0; background: transparent; color: #d477ff; font-size: 23px; }
+    .home-controls .button { min-height: 51px; border-radius: 16px; font-size: 15px; font-weight: 950; }
+    .home-controls .button.gold { border: 1px solid #ffdc3c; color: #211200; }
+    .home-controls .button.secondary { border: 2px solid #9a39f8; background: rgba(25, 8, 47, .65); box-shadow: 0 0 12px rgba(160, 49, 255, .2); }
+    .invite-panel { margin-bottom: 20px; padding: 17px; border: 1px solid rgba(184, 104, 255, .42); border-radius: 17px; background: rgba(11, 5, 22, .45); }
+    .invite-panel h3 { margin: 0 0 8px; }
+    .invite-panel .note { margin-bottom: 13px; }
+    .invite-panel .input { margin: 5px 0 10px; font-size: 12px; }
+    .invite-link-label { color: #dbc9ed; font-size: 12px; font-weight: 750; }
+    .invite-panel .button { margin-top: 2px; }
+    .lobby-waiting { padding: 12px; border: 1px dashed rgba(174, 87, 255, .4); border-radius: 13px; color: #d3bee9; font-size: 13px; line-height: 1.5; }
+    .lobby-waiting[hidden] { display: none; }
+    .phase-progress { margin: 15px 0 0; color: #d7c6ec; font-size: 13px; }
+
+    @media (max-width: 720px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero-copy { padding: 32px 26px; }
+      .hero-art { min-height: 210px; grid-row: 1; }
+      .mask { font-size: 120px; }
+      .layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 500px) {
+      .app {
+        width: min(100% - 20px, 1060px);
+        padding: max(12px, env(safe-area-inset-top)) 0 calc(28px + env(safe-area-inset-bottom));
+      }
+      .topbar { margin-bottom: 14px; }
+      .brand-name { font-size: 17px; }
+      .profile > span:last-child { display: none; }
+      .home-actions, .field-grid, .answers, .result-answers { grid-template-columns: 1fr; }
+      .home-actions .button { min-height: 45px; padding-inline: 10px; font-size: 13px; }
+      .screen-card { padding: 18px 14px; }
+      .screen-heading { align-items: flex-start; }
+      .screen-heading h2 { font-size: 23px; }
+      .room-chip { padding: 8px 10px; font-size: 12px; white-space: nowrap; }
+      .timer { padding: 8px 10px; font-size: 12px; white-space: nowrap; }
+      .answer { min-height: 62px; }
+      .screen-card .button { min-height: 52px; }
+      .result-answer-card { padding: 12px; }
+      .response-header, .response-row { grid-template-columns: minmax(0, 1fr) 52px 82px; gap: 4px; }
+      .response-header { padding: 11px 9px; font-size: 11px; }
+      .response-row-wrap { margin-inline: 5px; }
+      .settings-grid { grid-template-columns: 1fr; }
+      .final-rank { grid-template-columns: 26px 34px minmax(0, 1fr) auto; gap: 7px; padding: 10px; }
+      .response-row { padding: 8px 6px; }
+      .response-player { flex-wrap: wrap; gap: 4px 7px; }
+      .response-player .avatar { width: 30px; height: 30px; font-size: 17px; }
+      .response-player-name { max-width: calc(100% - 39px); font-size: 12px; }
+      .response-text { flex-basis: calc(100% - 37px); margin-left: 37px; }
+      .player-vote { margin-left: 37px; }
+      .vote-toggle { min-width: 50px; min-height: 42px; gap: 3px; padding: 4px; font-size: 12px; }
+      .points-total { font-size: 14px; }
+      .points-breakdown { font-size: 8px; }
+      .voter-details { padding-left: 12px; }
+      .winner-card { padding: 12px; }
+      .winner-icon { font-size: 26px; }
+      .winner-name { font-size: 15px; }
+      .winner-points { padding: 8px 10px; font-size: 13px; }
+      .result-actions .button { width: 100%; }
+      body.home-active .app { width: 100%; min-height: 100svh; padding: 0; }
+      body.home-active .topbar { display: none; }
+      body.home-active #home-screen { min-height: 100svh; }
+      body.home-active .home-artboard {
+        width: 100%; max-width: none; min-height: 100svh; margin: 0; padding: 18px 9% max(20px, env(safe-area-inset-bottom));
+        border: 0; border-radius: 0;
+      }
+      body.home-active .detective-scene { top: 3%; height: 62%; }
+    }
+  </style>
+</head>
+<body class="home-active">
+  <main class="app">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Blefaria, início" id="brand-home">
+        <span class="brand-mark" aria-hidden="true">🎭</span>
+        <span class="brand-name">BLEF<span>ARIA</span></span>
+      </a>
+      <div class="profile"><span class="avatar" id="profile-avatar">🦊</span><span id="profile-name">Jogador</span></div>
+    </header>
+
+    <section class="screen active" id="home-screen" aria-labelledby="home-title">
+      <div class="home-artboard card">
+        <div class="poster-status" aria-hidden="true"><span>9:41</span><span>▮▮◒ ▰</span></div>
+        <span class="poster-gear" aria-hidden="true">⚙</span>
+        <div class="detective-scene" aria-hidden="true">
+          <div class="detective-glow"></div>
+          <span class="question-mark left">?</span><span class="question-mark right">?</span>
+          <span class="poster-confetti one">◆</span><span class="poster-confetti two">✦</span>
+          <div class="detective">
+            <div class="detective-cloak"></div>
+            <div class="detective-neck"></div>
+            <div class="detective-face">
+              <div class="detective-glasses"><span></span><span></span></div>
+              <div class="detective-mask"></div>
+            </div>
+            <div class="detective-hat-crown"></div>
+            <div class="detective-hat-brim"></div>
+            <div class="detective-cards"><span>♠</span><span>♦</span><span>♣</span></div>
+          </div>
+        </div>
+        <div class="poster-brand">
+          <span class="poster-crown" aria-hidden="true">👑</span>
+          <strong id="home-title">BLEFA!</strong>
+          <div class="poster-tagline">Acertou ou <em>enganou?</em></div>
+        </div>
+        <form class="home-controls" id="home-form">
+          <label>
+            <span class="nickname-label">Seu apelido:</span>
+            <span class="nickname-wrap">
+              <span class="nickname-user" aria-hidden="true">♟</span>
+              <input class="input" id="nickname" maxlength="20" placeholder="Jogador123" autocomplete="nickname" required>
+              <button class="nickname-edit" id="edit-nickname" type="button" aria-label="Editar apelido">✎</button>
+            </span>
+          </label>
+          <button class="button gold" type="submit">▶ Criar Partida</button>
+          <button class="button secondary" type="button" id="show-join">⇥ Entrar com Código</button>
+          <div class="code-form" id="code-form">
+            <input class="input" id="join-code" maxlength="6" placeholder="Código da sala" aria-label="Código da sala">
+            <button class="button" type="button" id="join-button">Entrar</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="screen" id="lobby-screen" aria-labelledby="lobby-title">
+      <div class="screen-card card">
+        <div class="screen-heading">
+          <div class="heading-left"><button class="back" type="button" data-back-home aria-label="Voltar">‹</button><h2 id="lobby-title">Sala de jogadores</h2></div>
+          <div class="room-chip">Sala #<span id="room-code"></span> <button type="button" id="copy-code" aria-label="Copiar código" style="border:0;background:none;color:inherit;padding:0">▣</button></div>
+        </div>
+        <div class="layout">
+          <div>
+            <h3 class="section-title">Jogadores na sala · <span id="room-count">0/6</span></h3>
+            <p class="note" style="margin-bottom:13px">Todos os integrantes podem decidir. O dono cadastra a resposta verdadeira e a falsa da casa, e não recebe pontos nesta rodada.</p>
+            <div class="player-list" id="owner-options"></div>
+          </div>
+          <aside class="lobby-aside">
+            <div class="invite-panel" id="invite-panel" hidden>
+              <h3>Convide seus amigos</h3>
+              <p class="note">Você criou a sala. Compartilhe este link para seus amigos entrarem na mesma partida.</p>
+              <label class="invite-link-label" for="invite-link">Link de convite</label>
+              <input class="input" id="invite-link" type="url" readonly>
+              <button class="button wide" type="button" id="copy-invite">🔗 Copiar convite</button>
+              <p class="small-muted" id="invite-address-hint" hidden>Para o link funcionar no celular, abra esta página pelo IP da rede ou pela porta encaminhada do VS Code — não por localhost.</p>
+            </div>
+            <p class="lobby-waiting" id="guest-waiting" hidden>Aguardando quem criou a sala iniciar a rodada. Você pode ajudar a escolher o dono.</p>
+            <h3 class="section-title">Modo da partida</h3>
+            <div class="mode-options" id="mode-options">
+              <label class="mode-choice selected">
+                <input type="radio" name="game-mode" value="question" checked>
+                <span><strong>📝 Pergunta criada</strong><small>O dono inventa a pergunta, a resposta certa e a falsa da casa.</small></span>
+              </label>
+              <label class="mode-choice">
+                <input type="radio" name="game-mode" value="word">
+                <span><strong>🔤 Palavra surpresa</strong><small>O sistema sorteia uma palavra em português. O dono escreve o significado certo e um blefe.</small></span>
+              </label>
+            </div>
+            <p class="small-muted" id="mode-help">Somente o anfitrião pode escolher o modo.</p>
+            <div class="room-settings">
+              <h3 class="section-title">Tempo e rodadas</h3>
+              <div class="settings-grid">
+                <label for="time-limit">Tempo por etapa (segundos)
+                  <input class="input" id="time-limit" type="number" min="15" max="300" step="5" value="60">
+                </label>
+                <label for="round-count">Quantidade de rodadas
+                  <input class="input" id="round-count" type="number" min="1" max="99" step="1" value="5">
+                </label>
+              </div>
+              <p class="small-muted" id="settings-help">Todos podem ajustar. O mesmo tempo vale para criar a pergunta/significados, enviar blefes e votar.</p>
+            </div>
+            <h3 class="section-title">Como funciona</h3>
+            <p class="note" id="mode-instructions">1. Escolham o dono da rodada.<br>2. O dono cria uma pergunta e duas respostas.<br>3. Os demais blefam e votam.<br>4. Descubram quem enganou quem!</p>
+            <p class="small-muted" id="room-capacity" style="margin:15px 0 0">Mínimo: 3 jogadores · Máximo: 6 jogadores</p>
+            <button class="button wide" type="button" id="start-round" disabled>▶ Iniciar rodada</button>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="setup-screen" aria-labelledby="setup-title">
+      <div class="screen-card card">
+        <div class="screen-heading">
+          <div class="heading-left"><button class="back" type="button" data-back-lobby aria-label="Voltar">‹</button><h2 id="setup-title">Crie a pergunta</h2></div>
+          <div class="room-chip">Dono da mesa <span>👑</span></div>
+          <span class="timer" id="setup-timer">⏱ 01:00</span>
+        </div>
+        <form class="form-stack" id="question-form">
+          <div class="question-banner word-prompt" id="word-prompt" hidden><div class="eyebrow">Palavra sorteada</div><p id="word-prompt-value"></p></div>
+          <label id="question-field"><span class="field-label">Pergunta</span><textarea class="textarea" id="question-input" maxlength="140" placeholder="Ex.: Qual é o maior país do mundo?" required></textarea></label>
+          <div class="field-grid">
+            <label><span class="field-label" id="truth-label">✅ Resposta verdadeira</span><input class="input" id="truth-input" maxlength="90" placeholder="A resposta correta" required></label>
+            <label><span class="field-label" id="house-label">🏠 Resposta falsa da casa</span><input class="input" id="house-input" maxlength="90" placeholder="Um blefe do dono" required></label>
+          </div>
+          <p class="note" id="setup-note">A resposta falsa da casa também entra na votação, mas o dono nunca ganha pontos, mesmo que recebam votos nela.</p>
+          <button class="button wide" type="submit">➤ Confirmar pergunta</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="screen" id="waiting-screen" aria-label="Aguardando respostas">
+      <div class="screen-card card center-message">
+        <div class="big-icon">⏳</div><h2 id="waiting-title">Aguardando os jogadores</h2>
+        <p id="waiting-description">Quando todos avançarem, a próxima etapa começa automaticamente.</p>
+        <p class="phase-progress" id="phase-progress"></p>
+        <span class="timer" id="waiting-timer" hidden>⏱ 01:00</span>
+      </div>
+    </section>
+
+    <section class="screen" id="bluff-screen" aria-labelledby="bluff-title">
+      <div class="screen-card card">
+        <div class="screen-heading">
+          <div class="heading-left"><button class="back" type="button" data-back-lobby aria-label="Voltar">‹</button><h2 id="bluff-title">Sua resposta</h2></div>
+          <span class="timer" id="bluff-timer">⏱ 01:00</span>
+        </div>
+        <div class="question-banner"><div class="eyebrow">Pergunta da rodada</div><p id="bluff-question"></p></div>
+        <p class="phase-progress" id="bluff-progress"></p>
+        <form class="form-stack" id="bluff-form" style="max-width:600px;margin:22px auto 0">
+          <label><span class="field-label" id="bluff-field-label">Digite seu blefe</span><input class="input" id="bluff-input" maxlength="90" placeholder="Escreva uma resposta que pareça verdadeira..." required></label>
+          <button class="button wide" type="submit">➤ Enviar resposta</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="screen" id="vote-screen" aria-labelledby="vote-title">
+      <div class="screen-card card">
+        <div class="screen-heading">
+          <div class="heading-left"><button class="back" type="button" data-back-lobby aria-label="Voltar">‹</button><h2 id="vote-title">Votação</h2></div>
+          <span class="timer" id="vote-timer">⏱ 01:00</span>
+        </div>
+        <div class="question-banner"><div class="eyebrow">Qual alternativa parece verdadeira?</div><p id="vote-question"></p></div>
+        <div class="answers" id="answer-options" role="group" aria-label="Escolha uma resposta"></div>
+        <p class="own-answer-note">🔒 Você não pode votar em nenhuma resposta criada por você.</p>
+        <p class="phase-progress" id="vote-progress"></p>
+        <button class="button wide" type="button" id="submit-vote" disabled>✓ Confirmar voto</button>
+      </div>
+    </section>
+
+    <section class="screen" id="result-screen" aria-labelledby="result-title">
+      <div class="screen-card card">
+        <div class="screen-heading">
+          <div class="heading-left"><span style="font-size:29px">📊</span><h2 id="result-title">Resultado da Pergunta</h2></div>
+          <div class="room-chip">Sala #<span class="room-code-copy">4827</span></div>
+        </div>
+        <div class="question-banner result-question">
+          <div class="eyebrow" id="result-question-label">Pergunta</div>
+          <p id="result-question"></p>
+        </div>
+        <p class="small-muted" id="round-progress"></p>
+        <div class="result-answers">
+          <article class="result-answer-card truth">
+            <span class="result-answer-icon" aria-hidden="true">✅</span>
+            <div><div class="result-answer-label">Resposta verdadeira</div><div class="result-answer-text" id="result-truth"></div></div>
+          </article>
+          <article class="result-answer-card house">
+            <span class="result-answer-icon" aria-hidden="true">🏠</span>
+            <div><div class="result-answer-label">Resposta falsa da casa</div><div class="result-answer-text" id="result-house"></div></div>
+          </article>
+        </div>
+        <div class="owner-strip">
+          <span class="avatar" id="result-owner-avatar">👑</span>
+          <span class="owner-label">Criada por</span>
+          <span class="owner-name" id="result-owner"></span>
+          <span class="owner-badge" style="margin-left:auto">Dono da mesa</span>
+        </div>
+        <p class="owner-vote"><strong>Votação:</strong> O dono da mesa não vota nesta rodada.</p>
+        <div class="response-board">
+          <div class="response-header"><span>💬 Respostas dos jogadores</span><span>Votos</span><span>Pontos</span></div>
+          <div id="responses-list" aria-live="polite"></div>
+        </div>
+        <p class="scoring-note">Errar a votação não dá os +3 do acerto, mas a pessoa ainda recebe +2 por cada voto que recebeu no próprio blefe.</p>
+        <div class="winner-card" aria-live="polite">
+          <div class="winner-person">
+            <span class="winner-icon" id="winner-icon">🏆</span>
+            <div><div class="winner-label" id="winner-label">Vencedor da rodada</div><div class="winner-name" id="winner-name"></div></div>
+          </div>
+          <div class="winner-points" id="winner-points"></div>
+        </div>
+        <p class="small-muted" id="next-round-info"></p>
+        <div class="result-actions"><button class="button" type="button" id="next-round">↶ Voltar para a sala</button></div>
+      </div>
+    </section>
+
+    <section class="screen" id="final-screen" aria-labelledby="final-title">
+      <div class="screen-card card">
+        <div class="screen-heading">
+          <div class="heading-left"><span style="font-size:29px">🏆</span><h2 id="final-title">Ranking final</h2></div>
+          <div class="room-chip">Sala #<span class="room-code-copy">4827</span></div>
+        </div>
+        <p class="note" id="final-summary"></p>
+        <h3 class="section-title" id="final-champion"></h3>
+        <div class="final-ranking" id="final-ranking" aria-live="polite"></div>
+        <div class="result-actions"><button class="button" type="button" id="restart-game">↻ Nova partida</button></div>
+      </div>
+    </section>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  </main>
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    (() => {
+      const $ = (selector) => document.querySelector(selector);
+      const screens = [...document.querySelectorAll(".screen")];
+      const state = {
+        room: null,
+        currentId: null,
+        selectedAnswerId: null,
+        lastRound: null,
+        lastNotice: "",
+        timerInterval: null
+      };
+      const socket = window.io();
+
+      function show(screenId) {
+        screens.forEach((screen) => screen.classList.toggle("active", screen.id === screenId));
+        document.body.classList.toggle("home-active", screenId === "home-screen");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function updatePhaseTimer(room) {
+        if (state.timerInterval !== null) window.clearInterval(state.timerInterval);
+        state.timerInterval = null;
+        const timerElements = ["#setup-timer", "#waiting-timer", "#bluff-timer", "#vote-timer"]
+          .map((selector) => $(selector));
+        const hasTimer = Number.isFinite(room.phaseDeadline) && room.phaseDeadline > 0;
+        $("#waiting-timer").hidden = !hasTimer;
+        if (!hasTimer) {
+          timerElements.forEach((element) => { element.textContent = "⏱ --:--"; });
+          return;
+        }
+
+        const tick = () => {
+          const secondsLeft = Math.min(room.timeLimit, Math.max(0, Math.ceil((room.phaseDeadline - Date.now()) / 1000)));
+          const time = `${String(Math.floor(secondsLeft / 60)).padStart(2, "0")}:${String(secondsLeft % 60).padStart(2, "0")}`;
+          timerElements.forEach((element) => { element.textContent = `⏱ ${time}`; });
+        };
+        tick();
+        state.timerInterval = window.setInterval(tick, 250);
+      }
+
+      function notify(message) {
+        const toast = $("#toast");
+        toast.textContent = message;
+        toast.hidden = false;
+        window.clearTimeout(notify.timeout);
+        notify.timeout = window.setTimeout(() => { toast.hidden = true; }, 2600);
+      }
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, (character) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        })[character]);
+      }
+
+      function request(eventName, payload = {}) {
+        return new Promise((resolve, reject) => {
+          socket.timeout(8000).emit(eventName, payload, (timeoutError, response) => {
+            if (timeoutError) {
+              reject(new Error("O servidor não respondeu. Confira se a partida ainda está ativa."));
+              return;
+            }
+            if (!response?.ok) {
+              reject(new Error(response?.error ?? "Não foi possível concluir essa ação."));
+              return;
+            }
+            resolve(response);
+          });
+        });
+      }
+
+      function showWaiting(title, description, progress = "") {
+        $("#waiting-title").textContent = title;
+        $("#waiting-description").textContent = description;
+        $("#phase-progress").textContent = progress;
+        show("waiting-screen");
+      }
+
+      function renderOwnerOptions(room) {
+        const container = $("#owner-options");
+        container.replaceChildren();
+        room.players.forEach((player) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = `choose-owner${room.ownerId === player.id ? " selected" : ""}`;
+          button.disabled = room.phase !== "lobby";
+          button.setAttribute("aria-pressed", String(room.ownerId === player.id));
+          button.innerHTML = `<span class="player"><span class="player-main"><span class="avatar">${player.avatar}</span><span class="player-name">${escapeHtml(player.name)}</span></span>${room.ownerId === player.id ? '<span class="owner-badge">Dono da mesa</span>' : ""}</span><span class="radio" aria-hidden="true"></span>`;
+          button.addEventListener("click", () => {
+            request("room:owner", { playerId: player.id }).catch((error) => notify(error.message));
+          });
+          container.append(button);
+        });
+      }
+
+      function renderLobby(room) {
+        const me = room.players.find((player) => player.id === room.currentPlayerId);
+        const isHost = room.hostId === room.currentPlayerId;
+        $("#room-code").textContent = room.code;
+        $("#room-count").textContent = `${room.players.length}/6`;
+        $("#profile-name").textContent = me?.name ?? "";
+        $("#profile-avatar").textContent = me?.avatar ?? "🎭";
+        $("#invite-panel").hidden = !isHost;
+        $("#guest-waiting").hidden = isHost;
+        $("#copy-code").hidden = !isHost;
+        $("#invite-address-hint").hidden = !isHost || !["localhost", "127.0.0.1", "::1"].includes(window.location.hostname);
+        if (isHost) {
+          const invite = new URL(window.location.href);
+          invite.search = "";
+          invite.searchParams.set("sala", room.code);
+          $("#invite-link").value = invite.toString();
+        }
+        renderOwnerOptions(room);
+        const settingsLocked = room.settingsLocked || room.phase !== "lobby";
+        document.querySelectorAll('input[name="game-mode"]').forEach((input) => {
+          input.checked = input.value === room.mode;
+          input.disabled = !isHost || settingsLocked;
+          input.closest(".mode-choice").classList.toggle("selected", input.checked);
+        });
+        $("#mode-help").textContent = settingsLocked
+          ? "O modo e as regras ficam travados depois que a partida começa."
+          : isHost ? "Você escolhe o modo antes de iniciar a rodada." : "O anfitrião escolhe o modo da partida.";
+        $("#mode-instructions").innerHTML = room.mode === "word"
+          ? "1. Escolham o dono da rodada.<br>2. O sistema sorteia uma palavra e o dono cadastra dois significados.<br>3. Os demais inventam blefes e votam.<br>4. Descubram quem enganou quem!"
+          : "1. Escolham o dono da rodada.<br>2. O dono cria uma pergunta e duas respostas.<br>3. Os demais blefam e votam.<br>4. Descubram quem enganou quem!";
+        $("#time-limit").value = room.timeLimit;
+        $("#round-count").value = room.maxRounds;
+        $("#time-limit").disabled = settingsLocked;
+        $("#round-count").disabled = settingsLocked;
+        $("#settings-help").textContent = room.settingsLocked
+          ? `Tempo e rodadas definidos para esta partida: ${room.timeLimit}s por etapa, ${room.maxRounds} rodadas.`
+          : "Todos podem ajustar. O mesmo tempo vale para criar a pergunta/significados, enviar blefes e votar.";
+        const hasEnoughPlayers = room.players.length >= 3;
+        const hasOwner = Boolean(room.ownerId);
+        const canStart = isHost && hasEnoughPlayers && hasOwner;
+        $("#start-round").disabled = !canStart;
+        $("#start-round").textContent = !isHost
+          ? "Aguardando anfitrião"
+          : !hasEnoughPlayers
+            ? `Faltam ${3 - room.players.length} jogador(es)`
+            : !hasOwner
+              ? "Escolha o dono da rodada"
+              : "▶ Iniciar rodada";
+        $("#room-capacity").textContent = !hasEnoughPlayers
+          ? `Faltam ${3 - room.players.length} jogador(es) para começar · ${room.players.length}/6 na sala`
+          : !hasOwner
+            ? `Escolha o dono da rodada · ${room.players.length}/6 na sala`
+            : `Pronto para começar · ${room.players.length}/6 jogadores`;
+      }
+
+      function renderAnswers(room) {
+        const container = $("#answer-options");
+        container.replaceChildren();
+        room.answers.forEach((answer, index) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = `answer${state.selectedAnswerId === answer.id ? " selected" : ""}`;
+          button.disabled = answer.isMine || room.players.find((player) => player.id === room.currentPlayerId)?.hasVoted;
+          button.setAttribute("aria-pressed", String(state.selectedAnswerId === answer.id));
+          button.innerHTML = `<span class="answer-letter">${String.fromCharCode(65 + index)}</span><span class="answer-copy">${escapeHtml(answer.text)}${answer.isMine ? " · sua resposta" : ""}</span>`;
+          if (!button.disabled) {
+            button.addEventListener("click", () => {
+              state.selectedAnswerId = answer.id;
+              renderAnswers(room);
+              $("#submit-vote").disabled = false;
+            });
+          }
+          container.append(button);
+        });
+      }
+
+      function configureSetup(room) {
+        const wordMode = room.mode === "word";
+        $("#setup-title").textContent = wordMode ? "Defina os significados" : "Crie a pergunta";
+        $("#word-prompt").hidden = !wordMode;
+        $("#word-prompt-value").textContent = room.word;
+        $("#question-field").hidden = wordMode;
+        $("#question-input").required = !wordMode;
+        $("#question-input").disabled = wordMode;
+        $("#truth-label").textContent = wordMode ? "✅ Significado verdadeiro" : "✅ Resposta verdadeira";
+        $("#house-label").textContent = wordMode ? "🏠 Significado falso da casa" : "🏠 Resposta falsa da casa";
+        $("#truth-input").placeholder = wordMode ? "Significado correto da palavra" : "A resposta correta";
+        $("#house-input").placeholder = wordMode ? "Um significado falso convincente" : "Um blefe do dono";
+        $("#setup-note").textContent = wordMode
+          ? "Escreva o significado correto e um falso. Os outros jogadores tentarão enganar uns aos outros; a pontuação continua igual."
+          : "A resposta falsa da casa também entra na votação, mas o dono nunca ganha pontos, mesmo que recebam votos nela.";
+      }
+
+      function renderResults(room) {
+        const playerById = new Map(room.players.map((player) => [player.id, player]));
+        const gains = room.roundGains;
+        const owner = playerById.get(room.ownerId);
+        $("#result-title").textContent = room.mode === "word" ? "Resultado da Palavra" : "Resultado da Pergunta";
+        $("#result-question-label").textContent = room.mode === "word" ? "Desafio da palavra" : "Pergunta";
+        $("#result-question").textContent = room.question;
+        $("#round-progress").textContent = `Rodada ${room.round} de ${room.maxRounds}`;
+        $("#result-truth").textContent = room.truth;
+        $("#result-house").textContent = room.house;
+        $("#result-owner-avatar").textContent = owner?.avatar ?? "👑";
+        $("#result-owner").textContent = owner?.name ?? "";
+        $(".room-code-copy").textContent = room.code;
+
+        const responseList = $("#responses-list");
+        responseList.replaceChildren();
+        const respondents = room.players
+          .filter((player) => player.id !== room.ownerId)
+          .sort((a, b) => gains[b.id] - gains[a.id]);
+        respondents.forEach((player, index) => {
+          const answer = room.answers.find((item) => item.kind === "bluff" && item.authorId === player.id);
+          const voters = room.votes
+            .filter((vote) => vote.answerId === answer?.id)
+            .map((vote) => playerById.get(vote.voterId))
+            .filter(Boolean);
+          const submittedVote = room.votes.find((vote) => vote.voterId === player.id);
+          const votedAnswer = room.answers.find((item) => item.id === submittedVote?.answerId);
+          const votedCorrectly = votedAnswer?.kind === "truth";
+          const correctPoints = votedCorrectly ? 3 : 0;
+          const bluffPoints = voters.length * 2;
+          const detailId = `voters-${index}`;
+          const row = document.createElement("div");
+          row.className = "response-row-wrap";
+          row.innerHTML = `
+            <div class="response-row">
+              <div class="response-player">
+                <span class="avatar">${player.avatar}</span>
+                <span class="response-player-name">${escapeHtml(player.name)}</span>
+                <span class="response-text" title="${escapeHtml(answer?.text ?? "Sem resposta")}">${escapeHtml(answer?.text ?? "Sem resposta")}${votedCorrectly ? '<span class="response-status" title="Votou na resposta verdadeira">✓</span>' : ""}</span>
+                <span class="player-vote"><strong>Votou em:</strong> ${escapeHtml(votedAnswer?.text ?? "Não votou")}</span>
+              </div>
+              <button class="vote-toggle" type="button" aria-controls="${detailId}" aria-expanded="false" aria-label="Mostrar quem votou no blefe de ${escapeHtml(player.name)}">👥 ${voters.length}</button>
+              <span class="response-points${gains[player.id] ? "" : " zero"}">
+                <span class="points-total">+${gains[player.id] ?? 0}</span>
+                <span class="points-breakdown">${votedCorrectly ? "Acertou +" + correctPoints : "Errou +0"}<br>Blefe +${bluffPoints} (${voters.length} voto${voters.length === 1 ? "" : "s"})</span>
+              </span>
+            </div>
+            <div class="voter-details" id="${detailId}" hidden></div>`;
+          const details = row.querySelector(".voter-details");
+          details.textContent = voters.length ? `Votaram no blefe de ${player.name}:` : `Ninguém votou no blefe de ${player.name}.`;
+          if (voters.length) {
+            const voterList = document.createElement("div");
+            voterList.className = "voter-list";
+            voters.forEach((voter) => {
+              const chip = document.createElement("span");
+              chip.className = "voter-chip";
+              chip.textContent = `${voter.avatar} ${voter.name}`;
+              voterList.append(chip);
+            });
+            details.append(voterList);
+          }
+          row.querySelector(".vote-toggle").addEventListener("click", (event) => {
+            const toggle = event.currentTarget;
+            const expanded = toggle.getAttribute("aria-expanded") === "true";
+            toggle.setAttribute("aria-expanded", String(!expanded));
+            details.hidden = expanded;
+          });
+          responseList.append(row);
+        });
+
+        const eligible = room.players.filter((player) => player.id !== room.ownerId);
+        const highestScore = Math.max(0, ...eligible.map((player) => gains[player.id] ?? 0));
+        const winners = highestScore > 0 ? eligible.filter((player) => gains[player.id] === highestScore) : [];
+        $("#winner-label").textContent = winners.length > 1 ? "Vencedores da rodada" : "Vencedor da rodada";
+        $("#winner-icon").textContent = winners.length ? "🏆" : "🎭";
+        $("#winner-name").textContent = winners.length ? winners.map((player) => player.name).join(" e ") : "Ninguém pontuou";
+        $("#winner-points").textContent = `+${highestScore} ${highestScore === 1 ? "ponto" : "pontos"}`;
+        const isHost = room.hostId === room.currentPlayerId;
+        const isFinalRound = room.round >= room.maxRounds;
+        const players = room.players.map((player) => player.id);
+        const ownerIndex = players.indexOf(room.ownerId);
+        const nextOwner = room.players[(ownerIndex + 1) % room.players.length];
+        $("#next-round-info").hidden = isFinalRound;
+        $("#next-round-info").textContent = nextOwner
+          ? `O dono da próxima rodada será ${nextOwner.name} (rodízio automático).`
+          : "";
+        $("#next-round").disabled = !isHost;
+        $("#next-round").textContent = isHost
+          ? isFinalRound ? "🏆 Ver ranking final" : "Próxima rodada"
+          : "Aguardando anfitrião";
+      }
+
+      function renderFinalStandings(room) {
+        $("#final-summary").textContent = `Partida concluída em ${room.maxRounds} rodada${room.maxRounds === 1 ? "" : "s"}.`;
+        const standings = [...room.players].sort((a, b) => b.score - a.score);
+        const topScore = standings[0]?.score ?? 0;
+        const winners = standings.filter((player) => player.score === topScore);
+        $("#final-champion").textContent = topScore > 0
+          ? `🏆 ${winners.length > 1 ? "Empate entre" : "Vencedor"}: ${winners.map((player) => player.name).join(" e ")}`
+          : "Ninguém pontuou nesta partida";
+        const ranking = $("#final-ranking");
+        ranking.replaceChildren();
+        standings.forEach((player, index) => {
+          const row = document.createElement("div");
+          row.className = `final-rank${topScore > 0 && player.score === topScore ? " champion" : ""}`;
+          row.innerHTML = `
+            <span class="final-position">#${index + 1}</span>
+            <span class="avatar">${escapeHtml(player.avatar)}</span>
+            <span class="final-player">${escapeHtml(player.name)}</span>
+            <span class="final-score">${player.score} ponto${player.score === 1 ? "" : "s"}</span>`;
+          ranking.append(row);
+        });
+        document.querySelectorAll(".room-code-copy").forEach((element) => { element.textContent = room.code; });
+        const isHost = room.hostId === room.currentPlayerId;
+        $("#restart-game").disabled = !isHost;
+        $("#restart-game").textContent = isHost ? "↻ Nova partida" : "Aguardando anfitrião";
+      }
+
+      function renderRoom(room) {
+        const previousRound = state.lastRound;
+        const phaseChanged = state.lastPhase !== room.phase;
+        state.room = room;
+        state.currentId = room.currentPlayerId;
+        updatePhaseTimer(room);
+        if (room.notice && room.notice !== state.lastNotice) notify(room.notice);
+        state.lastNotice = room.notice ?? "";
+        if (previousRound !== room.round) {
+          state.selectedAnswerId = null;
+          $("#question-input").value = "";
+          $("#truth-input").value = "";
+          $("#house-input").value = "";
+          $("#bluff-input").value = "";
+        }
+
+        renderLobby(room);
+        const me = room.players.find((player) => player.id === room.currentPlayerId);
+        const respondentCount = room.players.filter((player) => player.id !== room.ownerId).length;
+        const submittedCount = room.players.filter((player) => player.hasResponded).length;
+        const votedCount = room.players.filter((player) => player.id !== room.ownerId && player.hasVoted).length;
+
+        if (room.phase === "lobby") {
+          show("lobby-screen");
+        } else if (room.phase === "owner_setup") {
+          if (room.currentPlayerId === room.ownerId) {
+            if (phaseChanged) {
+              $("#question-input").value = "";
+              $("#truth-input").value = "";
+              $("#house-input").value = "";
+            }
+            configureSetup(room);
+            show("setup-screen");
+          } else {
+            showWaiting("Aguardando o dono da mesa", "O dono está criando a pergunta e as respostas.");
+          }
+        } else if (room.phase === "bluff") {
+          $("#bluff-question").textContent = room.question;
+          $("#bluff-progress").textContent = `${submittedCount} de ${respondentCount} blefes enviados.`;
+          $("#bluff-field-label").textContent = room.mode === "word" ? "Crie um significado falso" : "Digite seu blefe";
+          $("#bluff-input").placeholder = room.mode === "word"
+            ? "Escreva um significado convincente para enganar os outros..."
+            : "Escreva uma resposta que pareça verdadeira...";
+          if (room.currentPlayerId === room.ownerId) {
+            showWaiting("Aguardando os blefes", "O dono da mesa não envia blefe nesta rodada.", `${submittedCount} de ${respondentCount} respostas recebidas.`);
+          } else if (me?.hasResponded) {
+            showWaiting("Blefe enviado!", "Sua resposta está escondida. A votação começa quando todos enviarem.", `${submittedCount} de ${respondentCount} respostas recebidas.`);
+          } else {
+            if (phaseChanged) $("#bluff-input").value = "";
+            show("bluff-screen");
+          }
+        } else if (room.phase === "voting") {
+          $("#vote-question").textContent = room.question;
+          $("#vote-progress").textContent = `${votedCount} de ${respondentCount} votos registrados.`;
+          renderAnswers(room);
+          if (room.currentPlayerId === room.ownerId) {
+            showWaiting("Aguardando os votos", "O dono da mesa não vota nesta rodada.", `${votedCount} de ${respondentCount} votos registrados.`);
+          } else if (me?.hasVoted) {
+            showWaiting("Voto registrado!", "A votação é secreta. O resultado aparece quando todos votarem.", `${votedCount} de ${respondentCount} votos registrados.`);
+          } else {
+            show("vote-screen");
+            $("#submit-vote").disabled = !state.selectedAnswerId;
+          }
+        } else if (room.phase === "result") {
+          renderResults(room);
+          show("result-screen");
+        } else if (room.phase === "game_over") {
+          renderFinalStandings(room);
+          show("final-screen");
+        }
+        state.lastPhase = room.phase;
+        state.lastRound = room.round;
+      }
+
+      async function leaveRoom() {
+        if (state.room) {
+          try {
+            await request("room:leave");
+          } catch (error) {
+            notify(error.message);
+            return;
+          }
+        }
+        state.room = null;
+        state.selectedAnswerId = null;
+        window.history.replaceState(null, "", window.location.pathname);
+        show("home-screen");
+      }
+
+      async function copyText(text, successMessage) {
+        try {
+          await navigator.clipboard.writeText(text);
+          notify(successMessage);
+        } catch {
+          notify("Não foi possível copiar automaticamente. Copie o código/link exibido.");
+        }
+      }
+
+      socket.on("connect", () => { state.currentId = socket.id; });
+      socket.on("connect_error", () => notify("Não foi possível conectar à sala. Confira se o servidor está ativo."));
+      socket.on("room:state", renderRoom);
+      socket.on("disconnect", (reason) => {
+        if (state.room && reason !== "io client disconnect") {
+          notify("A conexão com a sala foi interrompida. Tentando reconectar…");
+        }
+      });
+
+      $("#home-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const name = $("#nickname").value.trim();
+        if (!name) return;
+        request("room:create", { name }).catch((error) => notify(error.message));
+      });
+
+      $("#show-join").addEventListener("click", () => {
+        $("#code-form").classList.toggle("open");
+        $("#join-code").focus();
+      });
+      $("#edit-nickname").addEventListener("click", () => $("#nickname").focus());
+      $("#join-button").addEventListener("click", () => {
+        const code = $("#join-code").value.trim();
+        const name = $("#nickname").value.trim();
+        if (!name) { notify("Digite seu apelido antes de entrar."); $("#nickname").focus(); return; }
+        request("room:join", { code, name }).catch((error) => notify(error.message));
+      });
+
+      $("#copy-code").addEventListener("click", () => {
+        if (state.room) copyText(state.room.code, "Código da sala copiado.");
+      });
+      $("#copy-invite").addEventListener("click", () => {
+        if (state.room) copyText($("#invite-link").value, "Convite copiado. Envie para seus amigos.");
+      });
+      $("#start-round").addEventListener("click", () => {
+        request("round:start").catch((error) => notify(error.message));
+      });
+      $("#mode-options").addEventListener("change", (event) => {
+        if (event.target.name !== "game-mode") return;
+        request("room:mode", { mode: event.target.value }).catch((error) => {
+          notify(error.message);
+          if (state.room) renderLobby(state.room);
+        });
+      });
+      function saveRoomSettings() {
+        request("room:settings", {
+          timeLimit: Number($("#time-limit").value),
+          maxRounds: Number($("#round-count").value)
+        }).catch((error) => {
+          notify(error.message);
+          if (state.room) renderLobby(state.room);
+        });
+      }
+      $("#time-limit").addEventListener("change", saveRoomSettings);
+      $("#round-count").addEventListener("change", saveRoomSettings);
+      $("#question-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        request("round:setup", {
+          question: $("#question-input").value,
+          truth: $("#truth-input").value,
+          house: $("#house-input").value
+        }).catch((error) => notify(error.message));
+      });
+      $("#bluff-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        request("round:bluff", { response: $("#bluff-input").value })
+          .catch((error) => notify(error.message));
+      });
+      $("#submit-vote").addEventListener("click", () => {
+        if (!state.selectedAnswerId) { notify("Escolha uma resposta antes de confirmar."); return; }
+        $("#submit-vote").disabled = true;
+        request("round:vote", { answerId: state.selectedAnswerId })
+          .catch((error) => {
+            notify(error.message);
+            if (state.room) renderRoom(state.room);
+          });
+      });
+      $("#next-round").addEventListener("click", () => {
+        request("round:next").catch((error) => notify(error.message));
+      });
+      $("#restart-game").addEventListener("click", () => {
+        request("round:restart").catch((error) => notify(error.message));
+      });
+      document.querySelectorAll("[data-back-home]").forEach((button) => button.addEventListener("click", leaveRoom));
+      document.querySelectorAll("[data-back-lobby]").forEach((button) => button.addEventListener("click", () => {
+        if (state.room?.phase === "lobby") show("lobby-screen");
+        else notify("Aguarde a conclusão desta etapa da rodada.");
+      }));
+      $("#brand-home").addEventListener("click", (event) => { event.preventDefault(); leaveRoom(); });
+
+      const inviteCode = new URLSearchParams(window.location.search).get("sala");
+      if (inviteCode) {
+        $("#join-code").value = inviteCode;
+        $("#code-form").classList.add("open");
+      }
+    })();
+  </script>
+</body>
+</html>
