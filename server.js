@@ -14,7 +14,30 @@ const portugueseWords = [
   "alicerce", "tempestade", "paciência", "devaneio", "vínculo", "desafio", "harmonia",
   "liberdade", "raiz", "rumo", "faísca", "memória", "fôlego", "vagalume",
   "cumplicidade", "labuta", "singelo", "firmeza", "conquista", "abrigo", "maré",
-  "acaso", "clareza", "essência", "fervor", "gentileza", "vontade", "poente"
+  "acaso", "clareza", "essência", "fervor", "gentileza", "vontade", "poente",
+  "acuidade", "atávico", "alcunha", "ambivalente", "anacronismo", "apologia", "aquiescer",
+  "arcano", "arrojado", "ascese", "autóctone", "beligerante", "benevolência", "caótica",
+  "ceticismo", "circunspecto", "colóquio", "conciso", "contumaz", "corolário", "deleitar",
+  "diletante", "diatribe", "dicotomia", "díspar", "efêmera", "elucubrar", "eminente",
+  "enaltecer", "epifania", "equânime", "escarnecedor", "esdrúxulo", "exegese", "exímio",
+  "extemporâneo", "facínora", "filantropo", "flagrante", "genuíno", "hermenêutica",
+  "heurística", "hibridismo", "idiossincrasia", "ignaro", "inócuo", "inusitado",
+  "itinerante", "jactância", "lancinante", "laureado", "liturgia", "longânimo",
+  "maledicência", "morbidez", "nefasto", "oblíquo", "obnubilar", "onírico",
+  "opróbrio", "ortodoxo", "panacéia", "pecuniário", "perfunctório", "peripatético",
+  "perspicaz", "petulante", "prolixo", "pueril", "querela", "reticência", "salutar",
+  "sagaz", "seara", "sibilino", "sincrético", "sub-reptício", "taciturno", "tênue",
+  "tergiversar", "ubíquo", "verossímil", "vesânico", "volúpia", "vindouro",
+  "abnegado", "acrônimo", "admoestar", "aludido", "amálgama", "antinomia", "apócrifo",
+  "arremedar", "auspício", "baluarte", "cândido", "carismático", "casuística",
+  "clamorosamente", "contenda", "demagogia", "dissonante", "ecletismo", "enigmático",
+  "epitáfio", "espúrio", "estória", "exacerbar", "fímbria", "fuscante", "galimatias",
+  "hedonismo", "hiato", "hiperbólico", "iconoclasta", "infringir", "insólito",
+  "interstício", "jurisdicionar", "labiríntico", "lacônico", "lenitivo", "majestoso",
+  "mendaz", "misógino", "nomenclatura", "obiter", "opulento", "palimpsesto",
+  "pândego", "pernicioso", "procrastinar", "propedêutico", "quimérico", "recalcitrante",
+  "refulgente", "remissivo", "rescindir", "subterfúgio", "soturno", "temperança",
+  "transcendência", "unívoco", "vacuidade", "vernáculo", "vitupério", "zeugma"
 ];
 const rooms = new Map();
 const httpServer = createServer();
@@ -58,11 +81,34 @@ function clearRoundContent(room) {
   room.players.forEach((player) => { player.response = ""; });
 }
 
-function cancelOwnerSetup(room) {
+function pickSurpriseWord(room) {
+  let availableWords = portugueseWords.filter((word) => !room.usedWords.has(word));
+  if (!availableWords.length) {
+    room.usedWords.clear();
+    availableWords = portugueseWords;
+  }
+
+  const word = availableWords[Math.floor(Math.random() * availableWords.length)];
+  room.usedWords.add(word);
+  return word;
+}
+
+function advanceRound(room, notice = "") {
   clearPhaseTimer(room);
-  room.phase = "lobby";
   clearRoundContent(room);
-  room.notice = "O tempo acabou antes de o dono concluir as respostas. A rodada foi cancelada.";
+
+  if (room.round >= room.maxRounds) {
+    room.phase = "game_over";
+    room.notice = notice || "Todas as rodadas terminaram.";
+    return;
+  }
+
+  const playerIds = [...room.players.keys()];
+  const ownerIndex = playerIds.indexOf(room.ownerId);
+  room.round += 1;
+  room.ownerId = playerIds[(ownerIndex + 1) % playerIds.length];
+  room.notice = notice;
+  beginRoundSetup(room);
 }
 
 function beginRoundSetup(room) {
@@ -70,9 +116,7 @@ function beginRoundSetup(room) {
   clearRoundContent(room);
   room.notice = "";
   if (room.mode === "word") {
-    const availableWords = portugueseWords.filter((word) => word !== room.lastWord);
-    room.word = availableWords[Math.floor(Math.random() * availableWords.length)];
-    room.lastWord = room.word;
+    room.word = pickSurpriseWord(room);
     room.question = `Qual é o significado da palavra "${room.word}"?`;
   }
   room.phase = "owner_setup";
@@ -115,11 +159,12 @@ function startPhaseTimer(room) {
   room.phaseTimeout = setTimeout(() => {
     if (room.round !== round || room.phase !== phase) return;
     if (phase === "owner_setup") {
-      cancelOwnerSetup(room);
+      advanceRound(room, "O tempo acabou. A próxima rodada começou automaticamente.");
     } else if (phase === "bluff") {
       openVoting(room, "O tempo para enviar blefes acabou. A votação começou com as respostas recebidas.");
     } else {
       finishRound(room, "O tempo de votação acabou. Os votos recebidos foram contabilizados.");
+      advanceRound(room, "O tempo de votação acabou. O jogo avançou automaticamente.");
     }
     publish(room);
   }, durationMs);
@@ -184,6 +229,7 @@ function resetRound(room) {
   clearPhaseTimer(room);
   room.phase = "lobby";
   room.ownerId = null;
+  room.usedWords.clear();
   clearRoundContent(room);
   room.notice = "";
 }
@@ -237,12 +283,12 @@ io.on("connection", (socket) => {
       notice: "",
       question: "",
       word: "",
-      lastWord: "",
       truth: "",
       house: "",
       answers: [],
       votes: new Map(),
-      roundGains: {}
+      roundGains: {},
+      usedWords: new Set()
     };
     rooms.set(code, room);
     socket.data.roomCode = code;
@@ -406,15 +452,7 @@ io.on("connection", (socket) => {
     if (!room) return;
     if (socket.id !== room.hostId) return fail(callback, "Somente quem criou a sala pode avançar para a próxima rodada.");
     if (room.phase !== "result") return fail(callback, "A rodada ainda não terminou.");
-    if (room.round >= room.maxRounds) {
-      room.phase = "game_over";
-    } else {
-      const playerIds = [...room.players.keys()];
-      const ownerIndex = playerIds.indexOf(room.ownerId);
-      room.round += 1;
-      room.ownerId = playerIds[(ownerIndex + 1) % playerIds.length];
-      beginRoundSetup(room);
-    }
+    advanceRound(room);
     publish(room);
     respond(callback, { ok: true });
   });
