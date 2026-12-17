@@ -584,8 +584,9 @@
 
     <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
   </main>
-  <script src="/socket.io/socket.io.js"></script>
-  <script>
+  <script type="module">
+    import { io } from "socket.io-client";
+
     (() => {
       const $ = (selector) => document.querySelector(selector);
       const screens = [...document.querySelectorAll(".screen")];
@@ -597,7 +598,8 @@
         lastNotice: "",
         timerInterval: null
       };
-      const socket = window.io();
+      const realtimeUrl = import.meta.env.VITE_REALTIME_URL?.trim();
+      const socket = io(realtimeUrl || window.location.origin);
 
       function show(screenId) {
         screens.forEach((screen) => screen.classList.toggle("active", screen.id === screenId));

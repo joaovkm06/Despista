@@ -2,6 +2,8 @@ import { createServer } from "node:http";
 import { Server } from "socket.io";
 
 const port = Number(process.env.PORT ?? 3001);
+const host = process.env.HOST ?? "0.0.0.0";
+const clientUrl = process.env.CLIENT_URL;
 const maxPlayers = 6;
 const avatars = ["🦊", "🐸", "🐼", "🐯", "🐵", "🐨"];
 const portugueseWords = [
@@ -41,7 +43,9 @@ const portugueseWords = [
 ];
 const rooms = new Map();
 const httpServer = createServer();
-const io = new Server(httpServer);
+const io = new Server(httpServer, {
+  cors: clientUrl ? { origin: clientUrl, methods: ["GET", "POST"] } : undefined
+});
 
 function respond(callback, result) {
   if (typeof callback === "function") callback(result);
@@ -479,6 +483,6 @@ io.on("connection", (socket) => {
   socket.on("disconnect", () => removePlayer(socket));
 });
 
-httpServer.listen(port, "127.0.0.1", () => {
-  console.log(`Realtime room server listening on port ${port}`);
+httpServer.listen(port, host, () => {
+  console.log(`Realtime room server listening on ${host}:${port}`);
 });
